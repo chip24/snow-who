@@ -1,0 +1,30 @@
+# Snow Who?
+
+A two-player Christmas guessing game. The 24 illustrations were generated with ChatGPT Images. Each of the eight traits appears on exactly 12 cards. The bit order in public/traits.json is hat, scarf, carrot nose, holding something, buttons, melting, gloves, smile.
+
+## Open on your computer
+
+Install Ruby 3.1 or newer with Bundler. In a terminal in this folder run
+
+    bundle install
+    bundle exec ruby test.rb
+    bundle exec ruby server.rb
+
+Open http://localhost:3000 in a current browser. Keep the terminal open. Stop with Ctrl+C. Opening index.html directly won't connect to Ruby. For a solo test, open the same URL in a private window as well.
+
+For two computers on the same network, Player 2 can use the first computer's local IP address, for example http://192.168.1.25:3000, if the network allows connections between devices. Only allow access on a trusted network.
+
+## Deploy for different networks
+
+Use a web service that runs Docker containers, such as Render. Put this folder in a private Git repository and connect it to a new Docker web service. Use the included Dockerfile at the repository root, one running instance, and the default container command. The server reads PORT and otherwise uses 3000. No database or API key is needed. After deployment, both players open the same public HTTPS address supplied by the host. Static website hosting alone won't run the game.
+
+Rooms live in memory. Restarts, redeployments, or a sleeping host can clear games. Rooms expire after two hours without requests. Keep each tab open through the round. Refreshing the same tab restores the seat. Closing it or leaving may require starting a new room. Share the code privately. This is a small classroom game without accounts or a public matchmaking service.
+
+## Play
+
+1. Player 1 clicks Start a game. Player 2 enters the five-character code and clicks Join.
+2. Each player gets a secret snowman. Keep it hidden. Player 1 starts.
+3. Ask one question on your turn. The game checks your friend's secret and answers automatically. Look under All clues to review answers. Mittens count as gloves, and melting snowmen have a blue puddle.
+4. Flip pictures that don't match the answer. For example, if the answer to “Has a hat?” is yes, flip everyone without a hat. Flips are private and can be undone at any time during the round. Tap a name outside Guess mode for a closer look.
+5. To guess instead of asking, click Guess and then the snowman's name. A correct guess wins. Your first miss ends your turn. A second miss gives your friend the win.
+6. Both players can choose Play again to start a fresh round in the same room.
