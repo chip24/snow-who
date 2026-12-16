@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s)
-const names='Sam Mia Max Pip Tom Sue Ben Kit Joy Gus Ted Dot Pat Tim Liz Bob Meg Dan Ann Jay Kim Bud Eve Rob'.split(' ')
+const names='Sam Tom Max Pip Wes Sid Ben Kit Jim Gus Ted Don Pat Tim Cam Bob Kai Dan Joe Jay Jed Bud Ray Rob'.split(' ')
 const traits=['a hat','a scarf','a carrot nose','something in hand','buttons','melting snow','gloves','a smile']
 const questions=['Has a hat?','Has a scarf?','Has a carrot nose?','Holding something?','Has buttons?','Melting?','Wearing gloves?','Smiling?']
 const main=$('#main'), modal=$('#modal')
