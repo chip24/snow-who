@@ -37,3 +37,16 @@ play(a,'again')
 b=play(b,'again')
 raise unless b['log'].empty? && play(a,'guess',b['secret'])['winner']==0
 puts 'Game tests passed'
+%w[snow elf tree cookie deer gift].each do |theme|
+  host = request('/game', {'action'=>'create','theme'=>theme})
+  guest = play({'code'=>host['code']},'join')
+  raise unless [host,guest].all?{|seat| seat['theme']==theme}
+  8.times do |index|
+    raise unless play(host,'ask',index)['log'].last.last == (traits[guest['secret']][index]=='1')
+    play(guest,'ask',index)
+  end
+  play(host,'guess',guest['secret'])
+  play(host,'again')
+  raise unless play(guest,'again')['theme']==theme
+end
+puts 'All six sets passed'

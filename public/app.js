@@ -1,11 +1,26 @@
 const $=s=>document.querySelector(s)
-const names='Sam Tom Max Pip Wes Sid Ben Kit Jim Gus Ted Don Pat Tim Cam Bob Kai Dan Joe Jay Jed Bud Ray Rob'.split(' ')
-const traits=['a hat','a scarf','a carrot nose','something in hand','buttons','melting snow','gloves','a smile']
-const questions=['Has a hat?','Has a scarf?','Has a carrot nose?','Holding something?','Has buttons?','Melting?','Wearing gloves?','Smiling?']
+const snowNames='Sam Tom Max Pip Wes Sid Ben Kit Jim Gus Ted Don Pat Tim Cam Bob Kai Dan Joe Jay Jed Bud Ray Rob'.split(' ')
+const numbers=Array.from({length:24},(_,i)=>String(i+1))
+const sets={
+ snow:['Snowmen',snowNames,'a hat|a scarf|a carrot nose|something in hand|buttons|melting snow|gloves|a smile','Has a hat?|Has a scarf?|Has a carrot nose?|Holding something?|Has buttons?|Melting?|Wearing gloves?|Smiling?',9,'#dcedf5'],
+ elf:['Elves','Ben Mia Tom Ann Sam Lily Max Kim Dan May Tim Sue Bob Amy Ted Liz Gus Eve Jack Rose Jim Ella Will Kate'.split(' '),'a hat|glasses|a scarf|curly hair|freckles|a toy|pointy shoes|a smile','Wearing a hat?|Wearing glasses?|Wearing a scarf?|Has curly hair?|Has freckles?|Holding a toy?|Wearing pointy shoes?|Smiling?',16,'#d8efde'],
+ tree:['Christmas trees',numbers,'a star|colored lights|candy canes|snow|presents|red balls|gold garland|a tree skirt','Has a star on top?|Has colored lights?|Has candy canes?|Has snow?|Has presents underneath?|Has red balls?|Has gold garland?|Has a red tree skirt?',16,'#d6ece9'],
+ cookie:['Gingerbread','Tom Ana Max Mia Dan Lily Sam Emma Ben Eve Gus Joy Tim Kate Jim Kim Bob Sue Ted May Jack Amy Will Rose'.split(' '),'a bow tie|buttons|a smile|hair|white icing|a hat|a candy cane|a missing bite','Wearing a bow tie?|Has buttons?|Smiling?|Has hair?|Has white icing on the edges?|Wearing a hat?|Holding a candy cane?|Missing a bite?',10,'#ffe4cd'],
+ deer:['Reindeer','Pepper Holly Nimbus Gumdrop Tinsel Jingle Snowy Cocoa Candy Sparky Frosty Ginger Pumpkin Bell Star Minty Cookie Twinkle Snowball Sunny Peanut Cherry Sleigh Misty'.split(' '),'antlers|a red nose|a scarf|a bell|spots|a smile|a hat|boots','Has antlers?|Has a red nose?|Wearing a scarf?|Wearing a bell?|Has spots?|Smiling?|Wearing a hat?|Wearing boots?',0,'#f8dfdb'],
+ gift:['Presents',numbers,'a bow|stripes|dots|a tag|green wrapping|a tall box|snowflakes|an open lid','Has a bow?|Has stripes?|Has dots?|Has a gift tag?|Is it green?|Is it tall?|Has snowflakes?|Is the lid open?',10,'#eae1f9']
+}
+let names,traits,questions,theme
+function photo(n,key=theme){
+ const label=sets[key][1][n]
+ if(key==='snow' && mouths[n]){
+ const [x,y]=mouths[n]
+ return `<svg class="portrait" role="img" aria-label="${label}" viewBox="0 0 256 256"><image href="${n}.png" width="256" height="256"/><ellipse cx="${x}" cy="${y}" rx="19" ry="9" fill="#fffdfa"/><path d="M${x-10} ${y+2}h20" stroke="#262222" stroke-width="2.6" stroke-linecap="round"/></svg>`
+ }
+ return `<img src="${picture(key,n,bits[n])}" alt="${label}">`
+}
 const main=$('#main'), modal=$('#modal')
 let state, bits, picking=false, busy=false, timer
-const photo=n=>`<img src="${n}.png" alt="${names[n]}">`
-const describe=n=>[...bits[n]].map((x,i)=>x==='1'?traits[i]:'').filter(Boolean).join(', ') || 'plain snow'
+const describe=n=>[...bits[n]].map((x,i)=>x==='1'?traits[i]:'').filter(Boolean).join(', ') || 'No listed clues'
 const forest=$('#forest')
 for(let i=0;i<110;i++) forest.insertAdjacentHTML('beforeend',`<i style="left:${Math.random()*100}%;top:${Math.random()*90}%;opacity:${.3+Math.random()*.6};font-size:${9+Math.random()*17}px">${i%10?'•':'✧'}</i>`)
 forest.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 1400 500" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -19,31 +34,32 @@ function popup(html){
 }
 $('#close').onclick=()=>modal.close()
 $('#help').onclick=()=>popup(`<h2>How to play</h2><ol>
-<li>Start a game. Share the code with a friend. They type it in and tap Join.</li>
-<li>Keep your snowman secret! Player 1 goes first.</li>
+<li>Choose a set to start. Share the code with a friend. They type it in and tap Join.</li>
+<li>Keep your card secret! Player 1 goes first.</li>
 <li>Ask one question. The game answers for your friend. Tap pictures that don’t match to flip them over. Tap again to bring them back.</li>
-<li>On your turn you can guess instead. Tap Guess, then tap a name. Two wrong guesses and your friend wins!</li></ol><p>Gloves include mittens. Look for a blue puddle to spot melting snow.</p>`)
+<li>On your turn you can guess instead. Tap Guess, then tap a name or number. Two wrong guesses and your friend wins!</li></ol><p>Gloves include mittens. Look for a blue puddle to spot melting snow.</p>`)
 function leave(){
  sessionStorage.removeItem('snow')
  location.reload()
 }
 $('#leave').onclick=()=>{if(confirm('Leave this game? You won’t be able to rejoin this seat.'))leave()}
 function home(){
- main.innerHTML=`<div class="paper home"><small>★ &nbsp; Christmas guessing game &nbsp; ★</small>
- <h1>Snow <em>Who?</em></h1>
- <div class="lineup">${photo(9)+photo(6)+photo(10)}</div>
- <form><button type="button" class="red" id="new">Start a game</button>
+ main.innerHTML=`<div class="paper home menu"><small>★ &nbsp; A guessing game for two &nbsp; ★</small>
+ <h1>Wonder <em>Who?</em></h1>
+ <p>Pick a set to start a game</p>
+ <div id="sets">${Object.entries(sets).map(([key,set])=>`<button style="background:${set[5]}" data-set="${key}">${photo(set[4],key)}<span>${set[0]}</span></button>`).join('')}</div>
+ <form>
  <label for="code">Have a game code?</label>
  <div class="row"><input id="code" placeholder="Code" maxlength="5" required autocomplete="off"><button class="green">Join</button></div></form></div>`
- $('#new').onclick=()=>send('create')
+ document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>send('create',null,null,b.dataset.set))
  $('form').onsubmit=e=>{e.preventDefault();send('join',null,$('#code').value.trim().toUpperCase())}
 }
-async function send(action,id,code){
- if(busy){if(action!=='poll') setTimeout(()=>send(action,id,code),100);return}
+async function send(action,id,code,selection){
+ if(busy){if(action!=='poll') setTimeout(()=>send(action,id,code,selection),100);return}
  busy=true
  try{
  const auth=JSON.parse(sessionStorage.getItem('snow')||'{}')
- const response=await fetch('/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth,action,id,code:code||auth.code}),signal:AbortSignal.timeout(8000)})
+ const response=await fetch('/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth,theme:selection,action,id,code:code||auth.code}),signal:AbortSignal.timeout(8000)})
  const next=await response.json()
  if(next.error){
  if(action==='poll'){sessionStorage.removeItem('snow');state=null;home();$('#leave').hidden=true}
@@ -54,6 +70,11 @@ async function send(action,id,code){
  if(JSON.stringify(next)!==JSON.stringify(state)){
  const previous=state
  state=next
+ theme=next.theme
+ names=sets[theme][1]
+ traits=sets[theme][2].split('|')
+ questions=sets[theme][3].split('|')
+ document.documentElement.style.setProperty('--tint',sets[theme][5])
  if(next.winner!==null||next.turn!==next.me)picking=false
  render(previous)
  }
@@ -71,7 +92,7 @@ function render(prev=state){
  const s=state
  $('#leave').hidden=false
  if(!s.ready){
- main.innerHTML=`<div class="home paper"><small>Player 1</small><p>Give your friend this code</p><h1>${s.code}</h1><p>Waiting for Player 2…</p></div>`
+ main.innerHTML=`<div class="home paper"><small>Player 1 · ${sets[theme][0]}</small>${photo(sets[theme][4])}<p>Give your friend this code</p><h1>${s.code}</h1><p>Waiting for Player 2…</p></div>`
  return
  }
  if(!$('#game')){
@@ -92,14 +113,14 @@ function render(prev=state){
  }
  })
  const win=s.winner===s.me
- $('aside').innerHTML=`<small>Player ${s.me+1} · ${s.code}</small>
+ $('aside').innerHTML=`<small>${sets[theme][0]}<br>Player ${s.me+1} · ${s.code}</small>
  <h2>${done?(win?'You win!':'Friend wins!'):mine?'Your turn!':'Friend’s turn'}</h2>
  ${photo(s.secret)}<div>Your secret is ${names[s.secret]}</div>
  <p>${24-s.flips.length} left · ${s.misses}/2 wrong</p>
  ${done?`<p>Your friend had ${names[s.answer]}.</p><button class="green" id="again" ${s.again.includes(s.me)?'disabled':''}>${s.again.includes(s.me)?'Waiting…':'Play again'}</button>`:
  `<button class="green" id="ask" ${mine&&!picking&&s.asked.length<8?'':'disabled'}>Ask a question</button>
  <button class="red" id="guess" ${mine?'':'disabled'}>${picking?'Cancel guess':'Guess'}</button>`}
- <p>${picking?'Tap a name to guess!':'Tap a picture to flip it.'}</p>
+ <p>${picking?'Tap a '+(names===numbers?'number':'name')+' to guess!':'Tap a picture to flip it.'}</p>
  <p>${s.log.filter(a=>a[0]===s.me).slice(-1).map(entry).join('')}</p>
  <button id="history">All clues (${s.log.length})</button>`
  $('#history').onclick=()=>popup('<h2>All clues</h2>'+ (s.log.map(a=>'<p>'+entry(a)+'</p>').join('')||'No clues yet.'))

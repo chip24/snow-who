@@ -1,6 +1,6 @@
-# Snow Who?
+# Wonder Who?
 
-A two-player Christmas guessing game. The 24 illustrations were generated with ChatGPT Images. Each of the eight traits appears on exactly 12 cards. The bit order in public/traits.json is hat, scarf, carrot nose, holding something, buttons, melting, gloves, smile.
+A two-player guessing game with six sets. The original snowmen use ChatGPT Images. The other five sets use SVG illustrations in public/art.js. Each of the eight traits appears on exactly 12 cards. The snowman bit order in public/traits.json is hat, scarf, carrot nose, holding something, buttons, melting, gloves, smile.
 
 ## Open on your computer
 
@@ -22,9 +22,13 @@ Rooms live in memory. Restarts, redeployments, or a sleeping host can clear game
 
 ## Play
 
-1. Player 1 clicks Start a game. Player 2 enters the five-character code and clicks Join.
-2. Each player gets a secret snowman. Keep it hidden. Player 1 starts.
+1. Player 1 chooses a set. Player 2 enters the five-character code and clicks Join.
+2. Each player gets a secret card. Keep it hidden. Player 1 starts.
 3. Ask one question on your turn. The game checks your friend's secret and answers automatically. Look under All clues to review answers. Mittens count as gloves, and melting snowmen have a blue puddle.
-4. Flip pictures that don't match the answer. For example, if the answer to “Has a hat?” is yes, flip everyone without a hat. Flips are private and can be undone at any time during the round. Tap a name outside Guess mode for a closer look.
-5. To guess instead of asking, click Guess and then the snowman's name. A correct guess wins. Your first miss ends your turn. A second miss gives your friend the win.
+4. Flip pictures that don't match the answer. For example, if the answer to “Has a hat?” is yes, flip everyone without a hat. Flips are private and can be undone at any time during the round. Tap a name or number outside Guess mode for a closer look.
+5. To guess instead of asking, click Guess and then the name or number. A correct guess wins. Your first miss ends your turn. A second miss gives your friend the win.
 6. Both players can choose Play again to start a fresh round in the same room.
+
+## Adding sets
+
+Each entry in public/app.js lists the set title, labels, eight descriptions, eight questions, preview index and label color. The questions and art functions use the same column order in public/traits.json. Register new keys in server.rb and public/art.js too. Choose Leave to switch sets after a game.

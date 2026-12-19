@@ -39,14 +39,14 @@ li{margin-bottom:10px}
 #board{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-content:start}
 .card{position:relative;perspective:600px;text-align:center}
 .face{padding:0;display:block;width:100%;background:white;box-shadow:0 4px #acceca;transform-style:preserve-3d;transition:transform .4s}
-.face img{width:100%;height:clamp(75px,16vh,170px);object-fit:contain;display:block;border-radius:14px;backface-visibility:hidden}
+.face :is(img,.portrait){width:100%;height:clamp(75px,16vh,170px);object-fit:contain;display:block;border-radius:14px;backface-visibility:hidden}
 .face:after{content:'❄';position:absolute;inset:0;background:#21696a;color:#cbe4d8;font-size:45px;display:grid;place-items:center;transform:rotateY(180deg);backface-visibility:hidden;border:4px solid #fff;border-radius:14px}
 .down .face,.down .face:hover{transform:rotateY(180deg)}
 .name{position:relative;display:block;width:100%;margin-top:-3px;padding:4px;background:#fff4d9;border-radius:0 0 12px 12px;font-size:19px}
 .down .name{background:#c7ded6}
 .picking .name{color:white;background:var(--red)}
 aside.paper{padding:22px 16px}
-aside img,dialog img{width:120px;mix-blend-mode:multiply}
+aside :is(img,.portrait),dialog :is(img,.portrait){width:170px;mix-blend-mode:multiply}
 aside p{font-size:15px;margin:10px 0}
 aside button,section>button{margin:5px 0;width:100%}
 aside h2{font-size:25px}
@@ -56,13 +56,35 @@ aside h2{font-size:25px}
 @media(max-width:850px){
 #game{display:flex;flex-direction:column-reverse;gap:12px}
 aside.paper{padding:14px}
-aside img{float:left;width:74px}
+aside :is(img,.portrait){float:left;width:74px}
 aside button{width:auto;padding:8px}
 aside h2,aside p{margin:3px}
 #board{grid-template-columns:repeat(4,1fr);gap:7px}
-.face img{height:20vw}
+.face :is(img,.portrait){height:20vw}
 header{padding:12px 3%}
 header button{padding:8px;font-size:13px}
 strong{font-size:19px}
 form{width:89%}
 }
+.menu{margin:0 auto;max-width:670px;padding:24px 32px}
+.menu h1{font-size:clamp(40px,7vw,68px);letter-spacing:-2px}
+.menu p{margin:12px 0}
+#sets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#sets button{padding:6px 2px 10px;box-shadow:0 3px #153d4420;font-size:clamp(14px,2vw,18px)}
+#sets img,.home>img{display:block;margin:auto;width:clamp(82px,16vh,152px);max-width:100%;mix-blend-mode:multiply}
+.menu form{max-width:330px}
+.menu label{margin:18px 0 7px}
+.name{background:var(--tint,#fff4d9);font-size:clamp(14px,1.6vw,19px)}
+.card{min-width:0}
+.face{position:relative}
+dialog .portrait,aside .portrait{aspect-ratio:1}
+@media(max-width:550px){
+.menu{padding:22px 16px}
+#sets{grid-template-columns:repeat(2,1fr);gap:8px}
+#sets img{width:84px}
+.name{font-size:clamp(10px,3.2vw,15px);padding:5px 0}
+}
+@media(min-width:851px){
+.face :is(img,.portrait){height:clamp(78px,calc(25vh - 58px),170px)}
+}
+dialog .portrait,dialog img{width:min(245px,68vw)}

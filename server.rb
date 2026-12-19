@@ -28,7 +28,9 @@ class Games
         code = Array.new(5){'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[SecureRandom.random_number(32)]}.join
         break unless @rooms.key?(code)
       end
-      @rooms[code] = {players: [player], seen: Time.now}
+      theme = data.fetch('theme','snow')
+      raise 'Pick a set.' unless %w[snow elf tree cookie deer gift].include?(theme)
+      @rooms[code] = {theme: theme, players: [player], seen: Time.now}
     end
     r = @rooms[code]
     raise 'Check your code or start a new game.' unless r && Time.now - r[:seen] <= 7200
@@ -70,7 +72,7 @@ class Games
         r[:turn] = 1-i
       end
     end
-    p.merge(code: code, me: i, ready: !!other, turn: r[:turn], winner: r[:winner],
+    p.merge(theme: r[:theme], code: code, me: i, ready: !!other, turn: r[:turn], winner: r[:winner],
             log: r[:log], again: r[:again], answer: r[:winner] && other[:secret])
   end
 end
