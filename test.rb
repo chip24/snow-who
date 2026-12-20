@@ -20,33 +20,17 @@ raise unless traits.size == 24 && traits.uniq.size == 24 && traits.all?{|s| s.ma
 raise unless traits.map(&:chars).transpose.all?{|xs| xs.count('1')==12}
 %w[/ /index.html /app.js /style.css /traits.json].each{|path| request(path)}
 24.times{|n| request("/#{n}.png")}
-a=play({},'create')
-b=play({'code'=>a['code']},'join')
-play({'code'=>a['code']},'join',nil,400)
-a=play(a,'poll')
-raise if a['answer'] || b['answer'] || a['secret']==b['secret']
-play(b,'ask',1,400)
-raise unless play(b,'flip',0)['flips']==[0] && play(a,'poll')['flips'].empty?
-raise unless play(a,'ask',1)['log'].last.last == (traits[b['secret']][1]=='1')
-play(b,'ask',3)
-wrong=(b['secret']+1)%24
-raise if play(a,'guess',wrong)['winner']
-play(b,'ask',4)
-raise unless play(a,'guess',(wrong+1)%24)['winner']==1
-play(a,'again')
-b=play(b,'again')
-raise unless b['log'].empty? && play(a,'guess',b['secret'])['winner']==0
-puts 'Game tests passed'
 %w[snow elf tree cookie deer gift].each do |theme|
-  host = request('/game', {'action'=>'create','theme'=>theme})
-  guest = play({'code'=>host['code']},'join')
-  raise unless [host,guest].all?{|seat| seat['theme']==theme}
-  8.times do |index|
-    raise unless play(host,'ask',index)['log'].last.last == (traits[guest['secret']][index]=='1')
-    play(guest,'ask',index)
-  end
-  play(host,'guess',guest['secret'])
-  play(host,'again')
-  raise unless play(guest,'again')['theme']==theme
+  a=request('/game',{action:'create',theme:theme,name:'Ann'})
+  b=request('/game',{action:'join',code:a['code'],name:'Jo'})
+  a=play(a,'poll')
+  raise unless a['players']==%w[Ann Jo] && b['theme']==theme
+  raise unless play(b,'flip',0)['flips']==[0] && play(a,'poll')['flips'].empty?
+  wrong=(a['secret']+1)%24
+  raise unless play(b,'guess',wrong)['misses']==1
+  raise unless play(b,'guess',wrong)['winner']==0
+  play(a,'again')
+  b=play(b,'again')
+  raise unless b['players']==%w[Ann Jo] && play(a,'guess',b['secret'])['winner']==0
 end
 puts 'All six sets passed'

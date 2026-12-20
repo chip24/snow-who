@@ -5,11 +5,10 @@ require 'securerandom'
 class Games
   def initialize
     @rooms = {}
-    @traits = JSON.parse(File.read('public/traits.json'))
   end
 
   def player
-    {key: SecureRandom.hex(20), misses: 0, flips: [], asked: []}
+    {key: SecureRandom.hex(20), misses: 0, flips: []}
   end
 
   def start(room)
@@ -17,11 +16,15 @@ class Games
     room[:players].each_with_index do |p,i|
       p.merge!(player.merge(key: p[:key], secret: pair[i]))
     end
-    room.merge!(turn: 0, winner: nil, log: [], again: [])
+    room.merge!(winner: nil, log: [], again: [])
   end
 
   def call(data)
     action, code = data.values_at('action','code')
+    if %w[create join].include?(action)
+      name = data['name'].to_s.strip
+      raise 'Enter a name or nickname.' unless name.length.between?(1,20)
+    end
     if action == 'create'
       @rooms.delete_if { |_,r| Time.now - r[:seen] > 7200 }
       loop do
@@ -30,14 +33,14 @@ class Games
       end
       theme = data.fetch('theme','snow')
       raise 'Pick a set.' unless %w[snow elf tree cookie deer gift].include?(theme)
-      @rooms[code] = {theme: theme, players: [player], seen: Time.now}
+      @rooms[code] = {theme: theme, players: [player.merge(name: name)], seen: Time.now}
     end
     r = @rooms[code]
     raise 'Check your code or start a new game.' unless r && Time.now - r[:seen] <= 7200
     players = r[:players]
     if action == 'join'
       raise 'This game is full.' if players.size == 2
-      players << player
+      players << player.merge(name: name)
       start(r)
     end
     i = %w[create join].include?(action) ? players.size-1 : players.index{|p| p[:key] == data['key']}
@@ -51,28 +54,23 @@ class Games
       raise 'Finish this round first.' unless r[:winner]
       r[:again] |= [i]
       start(r) if r[:again].size == 2
-    when 'flip','guess','ask'
+    when 'flip','guess'
       raise 'Round is not active.' unless other && !r[:winner]
-      raise 'Pick a card.' unless n.is_a?(Integer) && n.between?(0,action == 'ask' ? 7 : 23)
+      raise 'Pick a card.' unless n.is_a?(Integer) && n.between?(0,23)
       if action == 'flip'
         p[:flips].include?(n) ? p[:flips].delete(n) : p[:flips] << n
       else
-        raise 'Wait for your turn.' unless r[:turn] == i
-        if action == 'ask'
-          raise 'Try another question.' if p[:asked].include?(n)
-          p[:asked] << n
-          yes = @traits[other[:secret]][n] == '1'
-        else
-          yes = n == other[:secret]
-          p[:misses] += 1 unless yes
-          r[:winner] = i if yes
-          r[:winner] = 1-i if p[:misses] == 2
-        end
+        yes = n == other[:secret]
+        p[:misses] += 1 unless yes
+        r[:winner] = i if yes
+        r[:winner] = 1-i if p[:misses] == 2
         r[:log] << [i,action,n,yes]
-        r[:turn] = 1-i
       end
+    when 'create','join','poll'
+    else
+      raise 'Unknown action.'
     end
-    p.merge(theme: r[:theme], code: code, me: i, ready: !!other, turn: r[:turn], winner: r[:winner],
+    p.merge(theme: r[:theme], code: code, me: i, ready: !!other, players: players.map{|seat| seat[:name]}, winner: r[:winner],
             log: r[:log], again: r[:again], answer: r[:winner] && other[:secret])
   end
 end

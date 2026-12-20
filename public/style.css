@@ -88,3 +88,8 @@ dialog .portrait,aside .portrait{aspect-ratio:1}
 .face :is(img,.portrait){height:clamp(78px,calc(25vh - 58px),170px)}
 }
 dialog .portrait,dialog img{width:min(245px,68vw)}
+#nickname{width: min(250px,90%);text-transform:none;letter-spacing:normal;padding:8px}
+.menu label{margin:10px 0 5px}
+#sets img{width:clamp(76px,13vh,138px)}
+aside,dialog,.home{overflow-wrap:anywhere}
+.menu #sets .portrait,.home>.portrait{display:block;width:clamp(76px,13vh,138px);max-width:100%;margin:auto;mix-blend-mode:multiply}
