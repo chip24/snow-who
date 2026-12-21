@@ -143,7 +143,8 @@ function photo(n,key=theme){
  const [x,y]=mouths[n]
  return `<svg class="portrait" role="img" aria-label="${label}" viewBox="0 0 256 256"><image href="${n}.png" width="256" height="256"/><ellipse cx="${x}" cy="${y}" rx="19" ry="9" fill="#fffdfa"/><path d="M${x-10} ${y+2}h20" stroke="#262222" stroke-width="2.6" stroke-linecap="round"/></svg>`
  }
- return `<img src="${picture(key,n,bits[n])}" alt="${label}">`
+ if(key==="snow")return `<img src="${n}.png" alt="${label}">`
+ return winterCard(key,label,bits[n])
 }
 const main=$('#main'), modal=$('#modal')
 let state, bits, picking=false, busy=false, timer
