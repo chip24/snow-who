@@ -17,6 +17,61 @@ const circle=(x,y,r,color,edge='none',width=2)=>`<circle cx="${x}" cy="${y}" r="
 const group=(transform,art)=>`<g transform="${transform}">${art}</g>`
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 
+// P2 wrapping is baked into the paper layer. Bow and tag always sit above it.
+function parcel(label,row){
+ const [bag,green,stripes,bow,tag]=[...row].map(Number)
+ const x=(green+2*stripes)*443.5,y=bag?0:443.5
+ let art=`<svg width="444" height="444" overflow="hidden" viewBox="${x} ${y} 443.5 443.5"><image href="parcels.png" width="1774" height="887"/></svg>`
+ if(tag){
+  const cord=bag?'M265 169Q311 179 297 238':'M213 106Q255 118 282 195'
+  art+=line(cord,'none','#4a2709',8)+line(cord,'none','#ffc345',4)+
+   group(bag?'translate(297 238) rotate(17)':'translate(282 195) rotate(-20)',
+    line('M-21 -13H21L43 13V108H-43V13Z','#fff9db','#4e2a10',5)+circle(0,3,9,'#bf7611','#4e2a10',3)+circle(0,3,5,'#553916'))
+ }
+ if(bow){
+  const half=line('M0 0Q-82 5 -104 62L-72 55L-55 81Q-46 35 0 14Z','#f5a609')+
+    line('M0 0C-45 -85 -114 -74 -107 -15Q-98 21 0 10Z','#ffbf16')+
+    line('M-105 -9Q-77 -44 -6 7Q-93 19 -105 -9Z','#aa5103')+
+    line('M-94 -29Q-66 -67 -13 -1M-77 36Q-61 19 -37 17','none','#fff1a1',6)
+  art+=group(bag?'translate(202 151) scale(.86)':'translate(214 88)',
+    half+group('scale(-1 1)',half)+line('M-17 -16Q0 -23 17 -16L16 17Q0 24 -16 17Z','#ffbc11')+line('M-8 -11L-8 9','none','#ffec9a',5))
+ }
+ return `<svg class="portrait" role="img" aria-label="${label}" viewBox="0 0 444 444" stroke-linejoin="round">${art}</svg>`
+}
+
+// Repeat a strand on three successively wider tiers.
+function strands(lights,garland){
+ let art=''
+ for(const [level,r] of [66,105,140].entries()){
+  const y=104+level*91
+  const arc=dy=>'M'+(221-r)+' '+(y+dy)+'q'+r+' 46 '+(2*r)+' 0'
+  if(garland){
+   const offset=38
+   art+=line(arc(offset),'none','#202f46',22)+line(arc(offset),'none','#65778f',17)+line(arc(offset),'none','#bdcbdb',12)
+   for(const [j,color] of ['#40506b','#aabbd5','#ffffff'].entries()){
+    let fibers=''
+    for(let i=0;i<r;i++){
+     const t=i/r,x=221-r+2*i,h=y+offset+Math.round(92*t*(1-t))
+     const len=7+(i*7+j*3)%8,skew=(i*5+j*4)%13-6
+     fibers+='M'+x+' '+h+'l'+skew+' -'+len+'M'+x+' '+h+'l'+(-skew)+' '+len
+    }
+    art+=line(fibers,'none',color,1.7)
+   }
+  }
+  if(lights){
+   art+=line(arc(0),'none','#142f20',5)
+   art+=repeat(level+3,i=>{
+    const t=(i+.3)/(level+2.6)
+    return group('translate('+(221-r+2*r*t)+' '+(y+92*t*(1-t))+') rotate('+(24-48*t)+')',
+     line('M-7 -3H7V6H-7Z','#345345','#14261e',2)+
+     line('M-7 6C-18 12 -10 24 0 33C10 24 18 12 7 6Z',['#22cfff','#ffde20','#ff4539'][(i+level)%3],'#352015',2.6)+
+     line('M-4 11Q-6 16 -3 20','none','#fffce0',3))
+   })
+  }
+ }
+ return art
+}
+
 function tree([star,lights,canes,snow,gifts,balls,garland,skirt]){
  let art=base(2,snow)
  if(skirt)art+=`<ellipse cx="221" cy="466" rx="164" ry="34" fill="#c62624" stroke="#6c1912" stroke-width="4"/>`+
@@ -24,19 +79,14 @@ function tree([star,lights,canes,snow,gifts,balls,garland,skirt]){
    line('M190 431L251 431L256 455Q226 463 186 455Z','#814421')+
    repeat(5,i=>line('M'+(198+i*11)+' 432l-2 19','none','#ad622d',3))
  if(star)art+=item('star',181,-14,80,76)
- if(lights)art+=line('M146 141Q219 184 296 141','none','#2b2815',5)+
-   repeat(5,i=>group('translate('+(149+i*36)+' '+[148,162,167,162,148][i]+')',
-   line('M-6 -8L-6 1C-23 31 23 31 6 1L6 -8Z',['#43deff','#ffe23e','#ff7cca','#ffe23e','#43deff'][i],'#261e15',3)+circle(-3,8,3,'white')))
- if(canes)art+=item('cane',99,205,46,78)+group('translate(442 0) scale(-1 1)',item('cane',99,205,46,78))
- if(garland)art+=line('M75 302Q221 390 367 302','none','#8e5310',6)+repeat(21,i=>{
-  const x=75+i*14.6,y=302+176*i/20*(1-i/20)
-  return circle(x,y,7,'#ffbd18','#663409')+circle(x-2,y-2,2.5,'#fff9be')
- })
- if(balls)art+=item('ball',201,62,40,52)+item('ball',103,337,40,52)+item('ball',299,337,40,52)
+ art+=strands(lights,garland)
+ if(canes)art+=item('cane',73,211,45,72)+group('translate(442 0) scale(-1 1)',item('cane',73,211,45,72))
+ if(balls)art+=item('ball',203,60,36,46)+item('ball',77,343,40,52)+item('ball',325,343,40,52)
  if(gifts)art+=item('blue',111,403,74,84)+item('red',256,403,74,84)
  return group('translate(35 19) scale(.975)',art)
 }
 
+let scarfId=0
 function deer([antlers,nose,scarf,bell,spots,smile,hat,boots]){
  let art=base(1,1-antlers)
  const dy=antlers?0:-8
@@ -44,7 +94,11 @@ function deer([antlers,nose,scarf,bell,spots,smile,hat,boots]){
  if(smile)art+=group('translate(0 '+dy+')',line('M388 153Q423 151 419 179L393 183Z','#ffe9ba','none')+line('M378 164Q394 190 417 161','none','#291509',6))
  if(nose)art+=circle(414,129+dy,21,'#e92a23','#512516',4)+circle(408,121+dy,6,'white')
  if(hat)art+=group('translate(701 0) scale(-1 1) rotate(17 368 81)',item('hat',247,dy-5,190,132))
- if(scarf)art+=item('scarf',239,187+dy,202,145)
+ // Hide the rear rim behind the neck but keep both hanging ends visible.
+ if(scarf)art+=group('translate(0 '+dy+')',
+   `<defs><clipPath id="wrap${++scarfId}"><path d="M240 194 L267 194 Q316 242 369 195 H470 V365 H240 Z"/></clipPath></defs><g clip-path="url(#wrap${scarfId})">
+     ${item('scarf',248,174,194,164)}
+    </g>`)
  if(bell)art+=line(scarf?'M270 246L299 296L323 250':'M272 213L315 266L362 222','none','#42251b',7)+item('bell',scarf?259:275,scarf?283:255,79,88)
  if(boots)for(const [x,y] of [[109,443],[200,437],[276,447],[333,437]]){
   art+=group('translate('+x+' '+(y+dy)+')',line('M-28 -38H24L27 -8Q61 -6 45 26Q1 33 -25 26Z','#cb2723')+line('M-23 18Q7 24 47 18','none','#6e2014',6)+line('M-14 -17L-13 6M29 1L37 5','none','#f57854',5)+repeat(5,k=>line('M'+(k*6-20)+' 14l7 -12','none','#991f1c',2))+line('M-32 -48Q-4 -54 30 -47V-27Q0 -21 -32 -27Z','#fff1d8'))
@@ -59,7 +113,7 @@ function cookie([tie,buttons,smile,hair,icing,hat,cane,bite]){
  if(hat)art+=item('hat',95,-72,306,233)
  if(tie)art+=item('bow',222,205,132,80)
  if(buttons)art+=repeat(3,i=>circle(289,299+37*i,16,['#258c5b','#d82e24','#248f61'][i],'#692e0d',3)+circle(284,293+37*i,5,'#fff8bf'))
- if(cane)art+=item('cane',43,116,125,216)
+ if(cane)art+=item('cane',43,116,125,2.6)
  if(bite)art+=line('M395 212Q383 242 412 248Q385 268 411 292L482 313V189Z','white','none')+
    line('M395 213Q383 242 412 248Q385 268 411 292')+circle(449,264,7,'#d58023','#683b12')+circle(430,285,5,'#db8831')
  return group('translate(8 81) scale(.89)',art)

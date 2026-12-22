@@ -54,6 +54,9 @@ class Games
       raise 'Finish this round first.' unless r[:winner]
       r[:again] |= [i]
       start(r) if r[:again].size == 2
+    when 'show_all'
+      raise 'Round is not active.' unless other && !r[:winner]
+      p[:flips].clear
     when 'flip','guess'
       raise 'Round is not active.' unless other && !r[:winner]
       raise 'Pick a card.' unless n.is_a?(Integer) && n.between?(0,23)

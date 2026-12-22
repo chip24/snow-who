@@ -28,6 +28,11 @@ raise unless traits.map(&:chars).transpose.all?{|xs| xs.count('1')==12}
   raise unless play(b,'flip',0)['flips']==[0] && play(a,'poll')['flips'].empty?
   wrong=(a['secret']+1)%24
   raise unless play(b,'guess',wrong)['misses']==1
+  play(a,'flip',2)
+  play(b,'flip',1)
+  restored=play(b,'show_all')
+  raise unless restored['flips'].empty? && restored['secret']==b['secret'] && restored['misses']==1
+  raise unless restored['log'].size==1 && play(a,'poll')['flips']==[2]
   raise unless play(b,'guess',wrong)['winner']==0
   play(a,'again')
   b=play(b,'again')

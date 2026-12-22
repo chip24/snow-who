@@ -4,10 +4,10 @@ const numbers=Array.from({length:24},(_,i)=>String(i+1))
 const sets={
  snow:['Snowmen',snowNames,'a hat|a scarf|a carrot nose|something in hand|buttons|melting snow|gloves|a smile','Has a hat?|Has a scarf?|Has a carrot nose?|Holding something?|Has buttons?|Melting?|Wearing gloves?|Smiling?',9,'#dcedf5'],
  elf:['Elves','Mia Lily Ann Kim May Sue Amy Liz Eve Rose Ella Kate Joy Jane Lucy Anna Jill Emma Tess Beth Meg Pam Zoe Ruby'.split(' '),'a hat|glasses|a scarf|curly hair|freckles|a toy|pointy shoes|a smile','Wearing a hat?|Wearing glasses?|Wearing a scarf?|Has curly hair?|Has freckles?|Holding a toy?|Wearing pointy shoes?|Smiling?',16,'#d8efde'],
- tree:['Christmas trees',numbers,'a star|colored lights|candy canes|snow|presents|red balls|gold garland|a tree skirt','Has a star on top?|Has colored lights?|Has candy canes?|Has snow?|Has presents underneath?|Has red balls?|Has gold garland?|Has a red tree skirt?',16,'#d6ece9'],
+ tree:['Christmas trees',numbers,'a star|colored lights|candy canes|snow|presents|red balls|silver garland|a tree skirt','Has a star on top?|Has colored lights?|Has candy canes?|Has snow?|Has presents underneath?|Has red balls?|Has silver garland?|Has a red tree skirt?',16,'#d6ece9'],
  cookie:['Gingerbread','Tom Ana Max Mia Dan Lily Sam Emma Ben Eve Gus Joy Tim Kate Jim Kim Bob Sue Ted May Jack Amy Will Rose'.split(' '),'a bow tie|buttons|a smile|hair|white icing|a hat|a candy cane|a missing bite','Wearing a bow tie?|Has buttons?|Smiling?|Has hair?|Has white icing on the edges?|Wearing a hat?|Holding a candy cane?|Missing a bite?',10,'#ffe4cd'],
  deer:['Reindeer','Pepper Holly Nimbus Gumdrop Tinsel Jingle Snowy Cocoa Candy Sparky Frosty Ginger Pumpkin Bell Star Minty Cookie Twinkle Snowball Sunny Peanut Cherry Sleigh Misty'.split(' '),'antlers|a red nose|a scarf|a bell|spots|a smile|a hat|boots','Has antlers?|Has a red nose?|Wearing a scarf?|Wearing a bell?|Has spots?|Smiling?|Wearing a hat?|Wearing boots?',0,'#f8dfdb'],
- gift:['Presents',numbers,'a bow|diagonal stripes|big dots|a tag|green wrapping|a tall box|snowflakes|an open lid','Has a bow?|Has diagonal stripes?|Has big dots?|Has a gift tag?|Is it green?|Is it tall?|Has snowflakes?|Is the lid open?',10,'#eae1f9']
+ gift:['Presents',numbers,'a bag|green|white stripes|a bow|a tag','Is it a bag?|Is it green?|Does it have stripes?|Does it have a bow?|Does it have a tag?',10,'#ffebcf']
 }
 let names,traits,questions,theme
 const sheets={
@@ -65,79 +65,22 @@ const sheets={
    "11001111"
   ]
  },
- "gift": {
-  "order": [
-   11,
-   10,
-   20,
-   16,
-   9,
-   17,
-   13,
-   6,
-   3,
-   15,
-   0,
-   2,
-   19,
-   22,
-   12,
-   1,
-   21,
-   7,
-   23,
-   14,
-   5,
-   4,
-   18,
-   8
-  ],
-  "rows": [
-   "10101101",
-   "10010001",
-   "00011001",
-   "01010111",
-   "11001011",
-   "01101101",
-   "01000010",
-   "10001110",
-   "10111010",
-   "01010000",
-   "10110000",
-   "10000010",
-   "01101111",
-   "00010011",
-   "01111000",
-   "11001000",
-   "00100111",
-   "11010110",
-   "00101111",
-   "01101010",
-   "11100100",
-   "11011100",
-   "00110101",
-   "10110101"
-  ]
- }
+ "gift": {"rows": ["10000", "00011", "00101", "01110", "11010", "11100", "01001", "00010", "10111", "10110", "01111", "00001", "00100", "10011", "01011", "11110", "11001", "01000", "10100", "01100", "11011", "11101", "10001", "00110"]}
 }
 function illustrated(set,n,label){
  const i=sheets[set].order[n], sheet=Math.floor(i/12)
  const x=i%4*362, y=Math.floor(i%12/4)*362
- const top=set==='gift'?[0,310,670][Math.floor(i%12/4)]:y
- const height=set==='gift'?[310,360,416][Math.floor(i%12/4)]:362
+ const top=y,height=362
  let accessory=''
  if(set==='elf' && i===8){
   accessory='<g fill="none" stroke="#281d15" stroke-width="3.4" transform="rotate(-6 224 90)"><circle cx="201" cy="90" r="19"/><circle cx="247" cy="90" r="19"/><path d="M220 90q4 -5 8 0M182 90h-24M266 90h14"/></g>'
- }
- if(set==='gift' && (i===4||i===19)){
-  const shape=i===4?'M62 477L213 494L213 645L63 623Z':'M59 449L215 462L215 633L59 614Z'
-  accessory=`<defs><pattern id="stripe${i}x${n}" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M-1 49L49 -1M-1 1L1 -1M47 49L49 47" stroke="#fff4c8" stroke-width="12" opacity=".88"/></pattern></defs><path d="${shape}" transform="translate(${x} 0)" fill="url(#stripe${i}x${n})"/>`
  }
  const scale=Math.min(1,362/height)
  return `<svg class="portrait" role="img" aria-label="${label}" viewBox="0 0 362 362"><svg x="${181-181*scale}" y="${181-height*scale/2}" width="${362*scale}" height="${height*scale}" viewBox="${x} ${top} 362 ${height}" overflow="hidden"><image href="${set}${sheet}.png" width="1448" height="1086"/>${accessory}</svg></svg>`
 }
 function photo(n,key=theme){
  const label=sets[key][1][n]
+ if(key==='gift')return parcel(label,sheets.gift.rows[n])
  if(sheets[key])return illustrated(key,n,label)
  if(key==='snow' && mouths[n]){
  const [x,y]=mouths[n]
@@ -148,7 +91,13 @@ function photo(n,key=theme){
 }
 const main=$('#main'), modal=$('#modal')
 let state, bits, picking=false, busy=false, timer
-const describe=n=>[...(sheets[theme]?.rows||bits)[n]].map((x,i)=>x==='1'?traits[i]:'').filter(Boolean).join(', ') || 'No listed clues'
+function describe(n){
+ if(theme==='gift'){
+  const [bag,green,stripes,bow,tag]=[...sheets.gift.rows[n]].map(Number)
+  return [green?'green':'red',bag?'bag':'box',stripes?'white stripes':'plain',bow?'bow':'no bow',tag?'tag':'no tag'].join(', ')
+ }
+ return [...(sheets[theme]?.rows||bits)[n]].map((x,i)=>x==='1'?traits[i]:'').filter(Boolean).join(', ') || 'No listed clues'
+}
 const forest=$('#forest')
 for(let i=0;i<110;i++) forest.insertAdjacentHTML('beforeend',`<i style="left:${Math.random()*100}%;top:${Math.random()*90}%;opacity:${.3+Math.random()*.6};font-size:${9+Math.random()*17}px">${i%10?'•':'✧'}</i>`)
 forest.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 1400 500" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -164,7 +113,7 @@ $('#close').onclick=()=>modal.close()
 $('#help').onclick=()=>popup(`<h2>How to play</h2><ol>
 <li>Enter a nickname and choose a set. Share the code with a friend. They type it in and tap Join.</li>
 <li>Keep your card secret! Decide together who goes first.</li>
-<li>Ask and answer out loud. Open Hints for ideas if you like. Tap pictures that don’t match to flip them over. Tap again to bring them back.</li>
+<li>Ask and answer out loud. Open Hints for ideas if you like. Tap pictures that don’t match to flip them over. Tap again to bring one back. Tap Show all cards to turn all your cards face up.</li>
 <li>You can guess at any time. Tap Guess, then tap a name or number. Two wrong guesses and your friend wins!</li></ol><p>Gloves include mittens. Look for a blue puddle to spot melting snow.</p>`)
 function leave(){
  sessionStorage.removeItem('snow')
@@ -240,7 +189,7 @@ function render(prev=state){
  }
  if(!$('#game')){
  main.innerHTML='<div id="game"><div id="board"></div><aside class="paper"></aside></div>'
- $('#board').innerHTML=names.map((name,n)=>`<div class="card"><button class="face" title="${describe(n)}" aria-label="Flip ${name}, ${describe(n)}">${photo(n)}</button><button class="name">${name}</button></div>`).join('')
+ $('#board').innerHTML=names.map((name,n)=>`<div class="card"><button class="face" aria-label="Flip ${name}, ${describe(n)}">${photo(n)}</button><button class="name">${name}</button></div>`).join('')
  }
  const done=s.winner!==null
  $('#board').classList.toggle('picking',picking)
@@ -248,6 +197,9 @@ function render(prev=state){
  const down=s.flips.includes(n)
  c.classList.toggle('down',down)
  const [face,name]=c.children
+ if(down)face.removeAttribute('title')
+ else face.title=describe(n)
+ face.setAttribute('aria-label',down?'Show '+names[n]:'Hide '+names[n]+', '+describe(n))
  face.setAttribute('aria-pressed',down)
  face.onclick=()=>{if(!done)send('flip',n)}
  name.onclick=()=>{
@@ -265,6 +217,7 @@ function render(prev=state){
  <button class="red" id="guess">${picking?'Cancel guess':'Guess'}</button>`}
  <p>${picking?'Tap a '+(names===numbers?'number':'name')+' to guess!':'Tap a picture to flip it.'}</p>
  <p>${s.log.slice(-1).map(entry).join('')}</p>
+ ${done?'':`<button id="showAll" ${s.flips.length?'':'disabled'}>Show all cards</button>`}
  <button id="history">Guesses (${s.log.length})</button>`
  $('#history').onclick=()=>popup('<h2>Guesses</h2>'+ (s.log.map(a=>'<p>'+entry(a)+'</p>').join('')||'No guesses yet.'))
  if(done){
@@ -282,6 +235,7 @@ function render(prev=state){
  }
  return
  }
+ $('#showAll').onclick=()=>{picking=false;send('show_all')}
  $('#guess').onclick=()=>{picking=!picking;render()}
  $('#ask').onclick=()=>popup('<h2>Question hints</h2><p>Ask '+other+' out loud.</p>'+questions.map(q=>'<p>'+q+'</p>').join(''))
 }
