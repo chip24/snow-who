@@ -39,3 +39,19 @@ raise unless traits.map(&:chars).transpose.all?{|xs| xs.count('1')==12}
   raise unless b['players']==%w[Ann Jo] && play(a,'guess',b['secret'])['winner']==0
 end
 puts 'All six sets passed'
+
+cards = JSON.parse(File.read('public/app.js').split('const sheets=').last.split('function illustrated').first.strip)
+trees = cards.fetch('tree').fetch('rows')
+gifts = cards.fetch('gift').fetch('rows')
+raise unless trees.size == 24 && trees.uniq.size == 24 && trees.all?{|x| x.match?(/^[01]{8}$/)}
+raise unless gifts.size == 24 && gifts.uniq.size == 24 && gifts.all?{|x| x.match?(/^[01]{2}[0-3][01]{2}$/)}
+tops = trees.group_by{|x| x[0]+x[3]}
+raise unless tops.keys.sort == %w[00 01 10]
+tops.each_value do |group|
+  raise unless group.size == 8 && [1,2,4,5,6,7].all?{|i| group.count{|x| x[i]=='1'} == 4}
+end
+%w[0 1 2 3].each do |pattern|
+  group = gifts.select{|x| x[2]==pattern}
+  raise unless group.size == 6 && [0,1,3,4].all?{|i| group.count{|x| x[i]=='1'} == 3}
+end
+puts 'Topper and wrapping counts passed'

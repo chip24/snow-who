@@ -1,6 +1,6 @@
 # Wonder Who?
 
-A two-player guessing game with six sets. The original snowmen use ChatGPT Images. Elves and gifts use illustrated sheets with card coordinates and traits in public/app.js. Trees, gingerbread and reindeer use winter.png and details.png, layered by public/art.js using the eight bits in public/traits.json in the same order as Hints. Each trait appears on exactly 12 cards. The snowman bit order in public/traits.json is hat, scarf, carrot nose, holding something, buttons, melting, gloves, smile.
+A two-player guessing game with six sets. The original snowmen use ChatGPT Images. Elves and gifts use illustrated sheets with card coordinates and traits in public/app.js. Gingerbread and reindeer use winter.png and details.png, layered by public/art.js using the eight bits in public/traits.json in the same order as Hints. Trees use sheets.tree.rows in public/app.js. Eight trees have stars, eight have angels and eight have neither. Six gifts use each wrapping style. All binary choices split 12–12. The snowman bit order in public/traits.json is hat, scarf, carrot nose, holding something, buttons, melting, gloves, smile.
 
 ## Open on your computer
 
@@ -31,4 +31,4 @@ Rooms live in memory. Restarts, redeployments, or a sleeping host can clear game
 
 ## Adding sets
 
-Each entry in public/app.js lists the set title, labels, descriptions, questions, preview index and label color. Gifts have five traits (bag, green, stripes, bow, tag), stored in sheets.gift.rows. Other sets have eight traits. Register new keys in server.rb and public/art.js too. Choose Leave to switch sets after a game.
+Each entry in public/app.js lists the set title, labels, descriptions, questions, preview index and label color. Gifts have five traits (bag, green, wrapping style, bow, tag), stored in sheets.gift.rows. The wrapping codes 0–3 mean plain, stripes, polka dots and snowflakes respectively. Register new keys in server.rb and public/art.js too. Choose Leave to switch sets after a game.

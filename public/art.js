@@ -17,11 +17,35 @@ const circle=(x,y,r,color,edge='none',width=2)=>`<circle cx="${x}" cy="${y}" r="
 const group=(transform,art)=>`<g transform="${transform}">${art}</g>`
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 
-// P2 wrapping is baked into the paper layer. Bow and tag always sit above it.
+// Leave the handles and the vertical gold band clear.
+function printPaper(bag,pattern){
+ const points=bag?[[128,236],[271,246],[189,293],[118,354],[264,364]]:[[115,219],[291,214],[115,331],[292,329]]
+ const flake=repeat(6,i=>group('rotate('+60*i+')',line('M0 0V-35M-10 -25L0 -16L10 -25','none','white',6)))
+ if(pattern===3)return points.map(([x,y])=>group('translate('+x+' '+y+')',flake)).join('')
+ const dots=bag?[[126,223],[201,223],[276,223],[161,294],[244,294],[120,362],[196,362],[272,362]]:
+ [[111,152],[292,152],[117,233],[288,233],[117,304],[288,304],[117,365],[288,365]]
+ return dots.map(([x,y])=>circle(x,y,21,'white')).join('')
+}
+
+function angel(){
+ const wing=line('M-7 48C-34 3 -80 9 -46 47Q-52 67 -17 61Z','#fffdf0','#34445a',4)+
+  line('M-45 34L-24 48M-40 47L-29 51','none','#9bbfd1',3)
+ return group('translate(221 -28)',
+  wing+group('scale(-1 1)',wing)+
+  line('M-13 38L-32 79Q0 90 32 79L13 38Z','#79c9e8','#26394b',4)+
+  line('M-25 73Q0 81 25 73','none','white',6)+
+  circle(0,26,21,'#ffdaab','#4a2719',4)+
+  line('M-21 29Q-31 0 0 2Q28 0 22 30L7 16Q-5 25 -21 25Z','#935126')+
+  circle(-8,29,2.6,'#391e12')+circle(8,29,2.6,'#391e12')+
+  line('M-5 36Q0 41 5 36','none','#652d1d',2)+
+  '<ellipse cy="-5" rx="20" ry="5" fill="none" stroke="#eeac10" stroke-width="5"/>')
+}
+
 function parcel(label,row){
- const [bag,green,stripes,bow,tag]=[...row].map(Number)
- const x=(green+2*stripes)*443.5,y=bag?0:443.5
+ const [bag,green,pattern,bow,tag]=[...row].map(Number)
+ const x=(green+(pattern===1?2:0))*443.5,y=bag?0:443.5
  let art=`<svg width="444" height="444" overflow="hidden" viewBox="${x} ${y} 443.5 443.5"><image href="parcels.png" width="1774" height="887"/></svg>`
+ if(pattern>=2)art+=printPaper(bag,pattern)
  if(tag){
   const cord=bag?'M265 169Q311 179 297 238':'M213 106Q255 118 282 195'
   art+=line(cord,'none','#4a2709',8)+line(cord,'none','#ffc345',4)+
@@ -47,8 +71,8 @@ function strands(lights,garland){
   const arc=dy=>'M'+(221-r)+' '+(y+dy)+'q'+r+' 46 '+(2*r)+' 0'
   if(garland){
    const offset=38
-   art+=line(arc(offset),'none','#202f46',22)+line(arc(offset),'none','#65778f',17)+line(arc(offset),'none','#bdcbdb',12)
-   for(const [j,color] of ['#40506b','#aabbd5','#ffffff'].entries()){
+   art+=line(arc(offset),'none','#80500c',22)+line(arc(offset),'none','#df8c0e',17)+line(arc(offset),'none','#ffca25',12)
+   for(const [j,color] of ['#bc6c07','#ffd13e','#fff3a4'].entries()){
     let fibers=''
     for(let i=0;i<r;i++){
      const t=i/r,x=221-r+2*i,h=y+offset+Math.round(92*t*(1-t))
@@ -72,18 +96,19 @@ function strands(lights,garland){
  return art
 }
 
-function tree([star,lights,canes,snow,gifts,balls,garland,skirt]){
- let art=base(2,snow)
+function tree([star,lights,canes,hasAngel,gifts,balls,garland,skirt]){
+ let art=base(2,0)
  if(skirt)art+=`<ellipse cx="221" cy="466" rx="164" ry="34" fill="#c62624" stroke="#6c1912" stroke-width="4"/>`+
    line('M69 469Q220 518 373 469','none','#ffe6b2',5)+
    line('M190 431L251 431L256 455Q226 463 186 455Z','#814421')+
    repeat(5,i=>line('M'+(198+i*11)+' 432l-2 19','none','#ad622d',3))
+ if(hasAngel)art+=angel()
  if(star)art+=item('star',181,-14,80,76)
  art+=strands(lights,garland)
  if(canes)art+=item('cane',73,211,45,72)+group('translate(442 0) scale(-1 1)',item('cane',73,211,45,72))
- if(balls)art+=item('ball',203,60,36,46)+item('ball',77,343,40,52)+item('ball',325,343,40,52)
+ if(balls)art+=item('ball',77,343,40,52)+item('ball',325,343,40,52)
  if(gifts)art+=item('blue',111,403,74,84)+item('red',256,403,74,84)
- return group('translate(35 19) scale(.975)',art)
+ return group('translate(48 44) scale(.92)',art)
 }
 
 let scarfId=0

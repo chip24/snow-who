@@ -4,10 +4,10 @@ const numbers=Array.from({length:24},(_,i)=>String(i+1))
 const sets={
  snow:['Snowmen',snowNames,'a hat|a scarf|a carrot nose|something in hand|buttons|melting snow|gloves|a smile','Has a hat?|Has a scarf?|Has a carrot nose?|Holding something?|Has buttons?|Melting?|Wearing gloves?|Smiling?',9,'#dcedf5'],
  elf:['Elves','Mia Lily Ann Kim May Sue Amy Liz Eve Rose Ella Kate Joy Jane Lucy Anna Jill Emma Tess Beth Meg Pam Zoe Ruby'.split(' '),'a hat|glasses|a scarf|curly hair|freckles|a toy|pointy shoes|a smile','Wearing a hat?|Wearing glasses?|Wearing a scarf?|Has curly hair?|Has freckles?|Holding a toy?|Wearing pointy shoes?|Smiling?',16,'#d8efde'],
- tree:['Christmas trees',numbers,'a star|colored lights|candy canes|snow|presents|red balls|silver garland|a tree skirt','Has a star on top?|Has colored lights?|Has candy canes?|Has snow?|Has presents underneath?|Has red balls?|Has silver garland?|Has a red tree skirt?',16,'#d6ece9'],
+ tree:['Christmas trees',numbers,'a star|colored lights|candy canes|an angel|presents|red balls|gold garland|a tree skirt','Has a star on top?|Has colored lights?|Has candy canes?|Has an angel on top?|Has presents underneath?|Has red balls?|Has gold garland?|Has a red tree skirt?',16,'#d6ece9'],
  cookie:['Gingerbread','Tom Ana Max Mia Dan Lily Sam Emma Ben Eve Gus Joy Tim Kate Jim Kim Bob Sue Ted May Jack Amy Will Rose'.split(' '),'a bow tie|buttons|a smile|hair|white icing|a hat|a candy cane|a missing bite','Wearing a bow tie?|Has buttons?|Smiling?|Has hair?|Has white icing on the edges?|Wearing a hat?|Holding a candy cane?|Missing a bite?',10,'#ffe4cd'],
  deer:['Reindeer','Pepper Holly Nimbus Gumdrop Tinsel Jingle Snowy Cocoa Candy Sparky Frosty Ginger Pumpkin Bell Star Minty Cookie Twinkle Snowball Sunny Peanut Cherry Sleigh Misty'.split(' '),'antlers|a red nose|a scarf|a bell|spots|a smile|a hat|boots','Has antlers?|Has a red nose?|Wearing a scarf?|Wearing a bell?|Has spots?|Smiling?|Wearing a hat?|Wearing boots?',0,'#f8dfdb'],
- gift:['Presents',numbers,'a bag|green|white stripes|a bow|a tag','Is it a bag?|Is it green?|Does it have stripes?|Does it have a bow?|Does it have a tag?',10,'#ffebcf']
+ gift:['Presents',numbers,'a bag|green|pattern|a bow|a tag','Is it a bag?|Is it green?|Is it plain?|Does it have stripes?|Does it have polka dots?|Does it have snowflakes?|Does it have a bow?|Does it have a tag?',10,'#ffebcf']
 }
 let names,traits,questions,theme
 const sheets={
@@ -65,7 +65,8 @@ const sheets={
    "11001111"
   ]
  },
- "gift": {"rows": ["10000", "00011", "00101", "01110", "11010", "11100", "01001", "00010", "10111", "10110", "01111", "00001", "00100", "10011", "01011", "11110", "11001", "01000", "10100", "01100", "11011", "11101", "10001", "00110"]}
+ "tree": {"rows": ["00001101", "01010100", "01001011", "00111110", "01010001", "00100100", "01100110", "11001010", "00011011", "10100101", "01101001", "10101010", "10101001", "01110100", "11000101", "00111011", "00011111", "00000110", "10100001", "00001001", "11001110", "11000110", "01100010", "01110000"]},
+ "gift": {"rows": ["11300", "00311", "00101", "10200", "00000", "01310", "01001", "10010", "01211", "11110", "11000", "00011", "01100", "00210", "10111", "01201", "10210", "10101", "01110", "00300", "11201", "10301", "11311", "11011"]}
 }
 function illustrated(set,n,label){
  const i=sheets[set].order[n], sheet=Math.floor(i/12)
@@ -81,6 +82,7 @@ function illustrated(set,n,label){
 function photo(n,key=theme){
  const label=sets[key][1][n]
  if(key==='gift')return parcel(label,sheets.gift.rows[n])
+ if(key==='tree')return winterCard(key,label,sheets.tree.rows[n])
  if(sheets[key])return illustrated(key,n,label)
  if(key==='snow' && mouths[n]){
  const [x,y]=mouths[n]
@@ -92,9 +94,15 @@ function photo(n,key=theme){
 const main=$('#main'), modal=$('#modal')
 let state, bits, picking=false, busy=false, timer
 function describe(n){
+ if(theme==='tree'){
+  const row=sheets.tree.rows[n]
+  const clues=[...row].flatMap((x,i)=>x==='1'?[traits[i]]:[])
+  if(row[0]==='0'&&row[3]==='0')clues.unshift('nothing on top')
+  return clues.join(', ')
+ }
  if(theme==='gift'){
-  const [bag,green,stripes,bow,tag]=[...sheets.gift.rows[n]].map(Number)
-  return [green?'green':'red',bag?'bag':'box',stripes?'white stripes':'plain',bow?'bow':'no bow',tag?'tag':'no tag'].join(', ')
+  const [bag,green,pattern,bow,tag]=[...sheets.gift.rows[n]].map(Number)
+  return [green?'green':'red',bag?'bag':'box',['plain','white stripes','white polka dots','white snowflakes'][pattern],bow?'bow':'no bow',tag?'tag':'no tag'].join(', ')
  }
  return [...(sheets[theme]?.rows||bits)[n]].map((x,i)=>x==='1'?traits[i]:'').filter(Boolean).join(', ') || 'No listed clues'
 }
