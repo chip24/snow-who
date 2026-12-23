@@ -1,6 +1,6 @@
 # Wonder Who?
 
-A two-player guessing game with six sets. The original snowmen use ChatGPT Images. Elves and gifts use illustrated sheets with card coordinates and traits in public/app.js. Gingerbread and reindeer use winter.png and details.png, layered by public/art.js using the eight bits in public/traits.json in the same order as Hints. Trees use sheets.tree.rows in public/app.js. Eight trees have stars, eight have angels and eight have neither. Six gifts use each wrapping style. All binary choices split 12–12. The snowman bit order in public/traits.json is hat, scarf, carrot nose, holding something, buttons, melting, gloves, smile.
+A two-player guessing game with seven sets. The original snowmen use ChatGPT Images. Elves and gifts use illustrated sheets with card coordinates and traits in public/app.js. Gingerbread and reindeer use winter.png and details.png, layered by public/art.js using the eight bits in public/traits.json in the same order as Hints. Trees use sheets.tree.rows in public/app.js. Eight trees have stars, eight have angels and eight have neither. Six gifts use each wrapping style. Male Elves is the medium set. Its rows encode outfit color, hair, hat direction, pompom, neckwear, mouth, glasses, freckles and held object. Each value occurs equally often within its category. The snowman bit order in public/traits.json is hat, scarf, carrot nose, holding something, buttons, melting, gloves, smile.
 
 ## Open on your computer
 

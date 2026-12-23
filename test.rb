@@ -20,7 +20,7 @@ raise unless traits.size == 24 && traits.uniq.size == 24 && traits.all?{|s| s.ma
 raise unless traits.map(&:chars).transpose.all?{|xs| xs.count('1')==12}
 %w[/ /index.html /app.js /style.css /traits.json].each{|path| request(path)}
 24.times{|n| request("/#{n}.png")}
-%w[snow elf tree cookie deer gift].each do |theme|
+%w[snow elf boys tree cookie deer gift].each do |theme|
   a=request('/game',{action:'create',theme:theme,name:'Ann'})
   b=request('/game',{action:'join',code:a['code'],name:'Jo'})
   a=play(a,'poll')
@@ -38,7 +38,7 @@ raise unless traits.map(&:chars).transpose.all?{|xs| xs.count('1')==12}
   b=play(b,'again')
   raise unless b['players']==%w[Ann Jo] && play(a,'guess',b['secret'])['winner']==0
 end
-puts 'All six sets passed'
+puts 'All seven sets passed'
 
 cards = JSON.parse(File.read('public/app.js').split('const sheets=').last.split('function illustrated').first.strip)
 trees = cards.fetch('tree').fetch('rows')
@@ -55,3 +55,13 @@ end
   raise unless group.size == 6 && [0,1,3,4].all?{|i| group.count{|x| x[i]=='1'} == 3}
 end
 puts 'Topper and wrapping counts passed'
+
+boys = cards.fetch('boys').fetch('rows')
+raise unless boys.size == 24 && boys.uniq.size == 24
+raise unless boys.all?{|row| row.match?(/^[01][0-3][01][01][0-2][0-2][01][01][0-3]$/)}
+[2,4,2,2,3,3,2,2,4].each_with_index do |choices,i|
+  choices.times{|v| raise unless boys.count{|row| row[i]==v.to_s}==24/choices}
+end
+raise unless boys.group_by{|row|row[2,2]}.values.map(&:size)==[6,6,6,6]
+%w[boys extras].each{|sheet|request("/#{sheet}.png")}
+puts "Male Elves balance and assets passed"

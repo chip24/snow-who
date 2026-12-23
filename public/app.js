@@ -3,14 +3,16 @@ const snowNames='Sam Tom Max Pip Wes Sid Ben Kit Jim Gus Ted Don Pat Tim Cam Bob
 const numbers=Array.from({length:24},(_,i)=>String(i+1))
 const sets={
  snow:['Snowmen',snowNames,'a hat|a scarf|a carrot nose|something in hand|buttons|melting snow|gloves|a smile','Has a hat?|Has a scarf?|Has a carrot nose?|Holding something?|Has buttons?|Melting?|Wearing gloves?|Smiling?',9,'#dcedf5'],
- elf:['Elves','Mia Lily Ann Kim May Sue Amy Liz Eve Rose Ella Kate Joy Jane Lucy Anna Jill Emma Tess Beth Meg Pam Zoe Ruby'.split(' '),'a hat|glasses|a scarf|curly hair|freckles|a toy|pointy shoes|a smile','Wearing a hat?|Wearing glasses?|Wearing a scarf?|Has curly hair?|Has freckles?|Holding a toy?|Wearing pointy shoes?|Smiling?',16,'#d8efde'],
- tree:['Christmas trees',numbers,'a star|colored lights|candy canes|an angel|presents|red balls|gold garland|a tree skirt','Has a star on top?|Has colored lights?|Has candy canes?|Has an angel on top?|Has presents underneath?|Has red balls?|Has gold garland?|Has a red tree skirt?',16,'#d6ece9'],
- cookie:['Gingerbread','Tom Ana Max Mia Dan Lily Sam Emma Ben Eve Gus Joy Tim Kate Jim Kim Bob Sue Ted May Jack Amy Will Rose'.split(' '),'a bow tie|buttons|a smile|hair|white icing|a hat|a candy cane|a missing bite','Wearing a bow tie?|Has buttons?|Smiling?|Has hair?|Has white icing on the edges?|Wearing a hat?|Holding a candy cane?|Missing a bite?',10,'#ffe4cd'],
+ elf:['Female Elves','Mia Lily Ann Kim May Sue Amy Liz Eve Rose Ella Kate Joy Jane Lucy Anna Jill Emma Tess Beth Meg Pam Zoe Ruby'.split(' '),'a hat|glasses|a scarf|curly hair|freckles|a toy|pointy shoes|a smile','Wearing a hat?|Wearing glasses?|Wearing a scarf?|Has curly hair?|Has freckles?|Holding a toy?|Wearing pointy shoes?|Smiling?',16,'#d8efde'],
+ boys:['Male Elves','Ben Leo Max Sam Dan Finn Tom Ted Jim Gus Jack Rob Bill Joe Nick Fred Mike Luke Pete Will John Paul Mark Dave'.split(' '),'outfit|hair|hat|pompom|accessory|mouth|glasses|freckles|holding','Is he wearing red?|Does he have blond hair?|Does his hat point up?|Does his hat have a pompom?|Is he wearing a bow tie?|Is he missing a tooth?|Does he wear glasses?|Does he have freckles?|Is he holding something?',12,'#f4e4bd'],
+ tree:['Christmas trees',numbers,'a star|colored lights|candy canes|an angel|presents|red ornaments|gold garland|a tree skirt','Has a star on top?|Has colored lights?|Has candy canes?|Has an angel on top?|Has presents underneath?|Does it have red ornaments?|Has gold garland?|Has a red tree skirt?',16,'#d6ece9'],
+ cookie:['Gingerbread Men','Ben Tom Max Sam Dan Tim Bob Ted Jim Gus Jack Rob Bill Joe Nick Fred Mike Luke Pete Will John Paul Mark Dave'.split(' '),'a bow tie|buttons|a smile|hair|white icing|a hat|a candy cane|a missing bite','Wearing a bow tie?|Has buttons?|Smiling?|Has hair?|Has white icing on the edges?|Wearing a hat?|Holding a candy cane?|Missing a bite?',10,'#ffe4cd'],
  deer:['Reindeer','Pepper Holly Nimbus Gumdrop Tinsel Jingle Snowy Cocoa Candy Sparky Frosty Ginger Pumpkin Bell Star Minty Cookie Twinkle Snowball Sunny Peanut Cherry Sleigh Misty'.split(' '),'antlers|a red nose|a scarf|a bell|spots|a smile|a hat|boots','Has antlers?|Has a red nose?|Wearing a scarf?|Wearing a bell?|Has spots?|Smiling?|Wearing a hat?|Wearing boots?',0,'#f8dfdb'],
  gift:['Presents',numbers,'a bag|green|pattern|a bow|a tag','Is it a bag?|Is it green?|Is it plain?|Does it have stripes?|Does it have polka dots?|Does it have snowflakes?|Does it have a bow?|Does it have a tag?',10,'#ffebcf']
 }
 let names,traits,questions,theme
 const sheets={
+ "boys":{"rows":["000122012", "010021111", "011111000", "131010111", "020102112", "120111001", "001001112", "110010012", "031102011", "100012110", "020010102", "130001013", "100100000", "131112103", "121120013", "011022003", "030020000", "010100101", "021001001", "101002000", "121022102", "111121110", "130121103", "001110113"]},
  "elf": {
   "order": [
    7,
@@ -81,6 +83,7 @@ function illustrated(set,n,label){
 }
 function photo(n,key=theme){
  const label=sets[key][1][n]
+ if(key==='boys')return boyCard(label,sheets.boys.rows[n])
  if(key==='gift')return parcel(label,sheets.gift.rows[n])
  if(key==='tree')return winterCard(key,label,sheets.tree.rows[n])
  if(sheets[key])return illustrated(key,n,label)
@@ -94,6 +97,10 @@ function photo(n,key=theme){
 const main=$('#main'), modal=$('#modal')
 let state, bits, picking=false, busy=false, timer
 function describe(n){
+ if(theme==='boys'){
+  const [green,hair,down,pom,neck,mouth,glasses,freckles,held]=[...sheets.boys.rows[n]].map(Number)
+  return [green?'green':'red',['black','brown','red','blond'][hair]+' hair',down?'drooping hat':'pointed hat',pom?'pompom':'no pompom',['white bow tie','white pointed collar','white scarf'][neck],['closed-mouth smile','missing tooth','tongue out'][mouth],glasses?'glasses':'no glasses',freckles?'freckles':'no freckles',['candy cane','cookie','doll','empty hands'][held]].join(', ')
+ }
  if(theme==='tree'){
   const row=sheets.tree.rows[n]
   const clues=[...row].flatMap((x,i)=>x==='1'?[traits[i]]:[])
@@ -134,7 +141,7 @@ function home(){
  <label for="nickname">Your name or nickname</label>
  <input id="nickname" maxlength="20" autocomplete="off" placeholder="Name" required>
  <p>Pick a set to start or join below</p>
- <div id="sets">${Object.entries(sets).map(([key,set])=>`<button style="background:${set[5]}" data-set="${key}">${photo(set[4],key)}<span>${set[0]}</span></button>`).join('')}</div>
+ <div id="sets">${Object.entries(sets).map(([key,set])=>`<button style="background:${set[5]}" data-set="${key}">${photo(set[4],key)}<span>${set[0]}${key==='boys'?'<b class="level">Medium</b>':''}</span></button>`).join('')}</div>
  <form>
  <label for="code">Have a game code?</label>
  <div class="row"><input id="code" placeholder="Code" maxlength="5" required autocomplete="off"><button class="green">Join</button></div></form></div>`
@@ -245,7 +252,7 @@ function render(prev=state){
  }
  $('#showAll').onclick=()=>{picking=false;send('show_all')}
  $('#guess').onclick=()=>{picking=!picking;render()}
- $('#ask').onclick=()=>popup('<h2>Question hints</h2><p>Ask '+other+' out loud.</p>'+questions.map(q=>'<p>'+q+'</p>').join(''))
+ $('#ask').onclick=()=>popup('<h2>Question hints</h2><p>Ask '+other+' out loud.</p>'+questions.map((q,i)=>'<p>'+q+(theme==='boys'?'<span class="choices">'+['red · green','black · brown · red · blond','up · down','yes · no','bow tie · pointed collar · scarf','closed-mouth smile · missing tooth · tongue out','yes · no','yes · no','candy cane · cookie · doll · nothing'][i]+'</span>':'')+'</p>').join(''))
 }
 fetch('/traits.json').then(r=>r.json()).then(data=>{
  bits=data

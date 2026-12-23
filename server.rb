@@ -32,7 +32,7 @@ class Games
         break unless @rooms.key?(code)
       end
       theme = data.fetch('theme','snow')
-      raise 'Pick a set.' unless %w[snow elf tree cookie deer gift].include?(theme)
+      raise 'Pick a set.' unless %w[snow elf boys tree cookie deer gift].include?(theme)
       @rooms[code] = {theme: theme, players: [player.merge(name: name)], seen: Time.now}
     end
     r = @rooms[code]

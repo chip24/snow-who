@@ -93,3 +93,13 @@ dialog .portrait,dialog img{width:min(245px,68vw)}
 #sets img{width:clamp(76px,13vh,138px)}
 aside,dialog,.home{overflow-wrap:anywhere}
 .menu #sets .portrait,.home>.portrait{display:block;width:clamp(76px,13vh,138px);max-width:100%;margin:auto;mix-blend-mode:multiply}
+#sets button[data-set="boys"]{order:1;grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:16px;padding:3px}
+.menu #sets button[data-set="boys"] .portrait{margin:0;width:72px}
+.level,.choices{display:block;font-size:14px;color:#276457;margin-top:4px}
+.choices{font-weight:normal}
+@media(min-width:551px) and (max-height:800px){
+.menu{padding:18px 24px}
+.menu h1{font-size:46px}
+.menu p{margin:7px 0}
+.menu #sets .portrait,#sets img{width:11vh}
+}

@@ -7,7 +7,7 @@ const details={
  blue:[80,868,285,322], red:[480,864,285,325], ball:[895,837,291,380]
 }
 function sprite(file,rect,x,y,w,h){
- const size=file==='winter'?'width="1536" height="1024"':'width="1254" height="1254"'
+ const size=(file==='winter'||file==='extras')?'width="1536" height="1024"':'width="1254" height="1254"'
  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" overflow="hidden" viewBox="${rect.join(' ')}" preserveAspectRatio="none"><image href="${file}.png" ${size}/></svg>`
 }
 const base=(col,row)=>sprite('winter',[512*col,512*row,512,512],0,0,512,512)
@@ -45,6 +45,12 @@ function parcel(label,row){
  const [bag,green,pattern,bow,tag]=[...row].map(Number)
  const x=(green+(pattern===1?2:0))*443.5,y=bag?0:443.5
  let art=`<svg width="444" height="444" overflow="hidden" viewBox="${x} ${y} 443.5 443.5"><image href="parcels.png" width="1774" height="887"/></svg>`
+ if(bag){
+  art+=sprite('extras',[1024,580,510,323],65,28,307,130)
+  // Bring the front handle back over the tissue.
+  const handle='M143 175C108 -9 292 -8 263 175'
+  art+=line(handle,'none','#42220e',14)+line(handle,'none','#eea416',8)+line(handle,'none','#ffdf72',3)
+ }
  if(pattern>=2)art+=printPaper(bag,pattern)
  if(tag){
   const cord=bag?'M265 169Q311 179 297 238':'M213 106Q255 118 282 195'
@@ -71,25 +77,27 @@ function strands(lights,garland){
   const arc=dy=>'M'+(221-r)+' '+(y+dy)+'q'+r+' 46 '+(2*r)+' 0'
   if(garland){
    const offset=38
-   art+=line(arc(offset),'none','#80500c',22)+line(arc(offset),'none','#df8c0e',17)+line(arc(offset),'none','#ffca25',12)
+   art+=line(arc(offset),'none','#80500c',15)+line(arc(offset),'none','#df8c0e',12)+line(arc(offset),'none','#ffca25',8)
    for(const [j,color] of ['#bc6c07','#ffd13e','#fff3a4'].entries()){
     let fibers=''
     for(let i=0;i<r;i++){
      const t=i/r,x=221-r+2*i,h=y+offset+Math.round(92*t*(1-t))
-     const len=7+(i*7+j*3)%8,skew=(i*5+j*4)%13-6
+     const len=5+(i*7+j*3)%6,skew=(i*5+j*4)%13-6
      fibers+='M'+x+' '+h+'l'+skew+' -'+len+'M'+x+' '+h+'l'+(-skew)+' '+len
     }
     art+=line(fibers,'none',color,1.7)
    }
   }
   if(lights){
-   art+=line(arc(0),'none','#142f20',5)
+   art+=line(arc(0),'none','#16221e',7)
    art+=repeat(level+3,i=>{
     const t=(i+.3)/(level+2.6)
+    const color=['#25ceff','#ffe532','#ff922a','#ff77d3'][(i+level)%4]
     return group('translate('+(221-r+2*r*t)+' '+(y+92*t*(1-t))+') rotate('+(24-48*t)+')',
-     line('M-7 -3H7V6H-7Z','#345345','#14261e',2)+
-     line('M-7 6C-18 12 -10 24 0 33C10 24 18 12 7 6Z',['#22cfff','#ffde20','#ff4539'][(i+level)%3],'#352015',2.6)+
-     line('M-4 11Q-6 16 -3 20','none','#fffce0',3))
+     `<g opacity=".33">${circle(0,19,19,color)}</g>`+
+     line('M-7 -4H7V6H-7Z','#234334','#0d211c',3)+
+     line('M-6 6C-14 11 -9 29 0 38C9 29 14 11 6 6Z',color,'#222316',2.4)+
+     line('M-3 11Q-5 19 0 29','none','#fffce0',4))
    })
   }
  }
@@ -106,7 +114,7 @@ function tree([star,lights,canes,hasAngel,gifts,balls,garland,skirt]){
  if(star)art+=item('star',181,-14,80,76)
  art+=strands(lights,garland)
  if(canes)art+=item('cane',73,211,45,72)+group('translate(442 0) scale(-1 1)',item('cane',73,211,45,72))
- if(balls)art+=item('ball',77,343,40,52)+item('ball',325,343,40,52)
+ if(balls)for(const [x,y] of [[221,85],[155,191],[287,191],[98,370],[344,370]])art+=item('ball',x-18,y-25,36,47)
  if(gifts)art+=item('blue',111,403,74,84)+item('red',256,403,74,84)
  return group('translate(48 44) scale(.92)',art)
 }
@@ -146,4 +154,29 @@ function cookie([tie,buttons,smile,hair,icing,hat,cane,bite]){
 function winterCard(key,label,row){
  const draw={tree,cookie,deer}[key]
  return `<svg class="portrait" role="img" aria-label="${label}" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">${draw([...row].map(Number))}</svg>`
+}
+
+// All the face and clothing details are positioned relative to the eyes.
+function boyCard(label,row){
+ const [green,hair,down,pom,neck,mouth,glasses,freckles,held]=[...row].map(Number)
+ const pose=down*2+green
+ const x=[[217,498,764,1045],[217,498,765,1045],[214,486,759,1033],[215,488,760,1034]][pose][hair]
+ const y=[134,444,730,1027][pose]
+ const top=down?-100:green?-129:-137
+ const height=[180,181,182,190][pose]
+ let art=sprite('boys',[x-130,y+top,260,height-top],-130,top,260,height-top)
+ if(pom)art+=sprite('extras',[1060,45,438,419],down?65:-24,down?21:-151,49,47)
+ if(glasses)art+=circle(-25,0,19,'none','#23191a',3.5)+circle(25,0,19,'none','#23191a',3.5)+line('M-6 0Q0 -6 6 0M-44 0L-61 -6M44 0L61 -6','none','#23191a',3)
+ if(freckles)for(const s of [-1,1])for(const [u,v] of [[27,22],[36,27],[44,20],[36,17]])art+=circle(u*s,v,2.7,'#6b2814')
+ if(mouth===0)art+=line('M-15 20Q0 38 15 20','none','#451c11',3.5)
+ if(mouth===1)art+=line('M-20 17Q0 22 20 17Q14 41 0 40Q-15 40 -20 17Z','#4e2018','#3c1b11',2)+line('M-18 19L-5 20V29H-14ZM4 20L18 19L14 29H4Z','white','none')
+ if(mouth===2)art+=line('M-12 24Q-11 57 0 54Q12 54 12 24Z','#ff687a','#732a30',2)+line('M0 27V42','none','#d3374a',2)+line('M-18 19Q0 33 18 19','none','#452019',3)
+ if(neck===0)art+=sprite('extras',[15,117,480,280],-39,51,78,45)
+ if(neck===1)art+=line('M-30 47Q0 59 30 47L52 70L32 66L26 89L10 72L0 95L-10 72L-26 89L-32 66L-52 70Z','#fffdf7','#67422a',2)
+ if(neck===2)art+=`<defs><clipPath id="knit${++scarfId}"><path d="M-44 40Q-5 68 39 39H64V152H-44Z"/></clipPath></defs><g clip-path="url(#knit${scarfId})">${sprite('extras',[530,39,482,451],-43,30,102,105)}</g>`
+ if(held===0)art+=item('cane',-110,46,61,108)
+ if(held===1)art+=sprite('extras',[37,547,440,430],-112,58,70,69)
+ if(held===2)art+=sprite('extras',[568,514,378,499],-118,42,80,106)
+ if(held!==3)art+=circle(-56,106,8,'#ffd19e','#653613',1.8)
+ return `<svg class="portrait" role="img" aria-label="${label}" viewBox="-177 -155 354 354" stroke-linecap="round" stroke-linejoin="round">${art}</svg>`
 }
